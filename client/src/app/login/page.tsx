@@ -56,10 +56,10 @@ export default function LoginPage() {
       <div className="sm:mx-auto sm:w-full sm:max-w-md">
         <div className="flex justify-center items-center gap-3">
           <div className="h-10 w-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
-            OF
+            OP
           </div>
           <span className="text-xl font-bold tracking-tight text-slate-900">
-            OmniFlow OMS
+            Order Pulse OMS
           </span>
         </div>
         <h2 className="mt-6 text-center text-2xl font-bold tracking-tight text-slate-900">
@@ -159,7 +159,7 @@ export default function LoginPage() {
         </div>
 
         <div className="mt-6 text-center text-xs text-slate-400">
-          OmniFlow Enterprise Order Management System &bull; Secure HttpOnly Session
+          Order Pulse Enterprise Order Management System &bull; Secure HttpOnly Session
         </div>
       </div>
     </div>

@@ -1,7 +1,7 @@
 {
   "openapi": "3.0.3",
   "info": {
-    "title": "OmniFlow E-Commerce Order Management System API",
+    "title": "Order Pulse E-Commerce Order Management System API",
     "version": "1.0.0",
     "description": "Production REST API for E-Commerce Order Management System featuring atomic order creation, stock concurrency safety, status machine lifecycles, and JWT role-based access control."
   },

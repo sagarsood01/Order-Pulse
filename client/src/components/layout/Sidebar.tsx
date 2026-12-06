@@ -35,11 +35,11 @@ export function Sidebar({ onMobileClose }: SidebarProps) {
         {/* Brand Header */}
         <div className="h-16 px-6 flex items-center border-b border-slate-100 gap-3">
           <div className="h-9 w-9 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-bold text-base shadow-xs tracking-wider">
-            OF
+            OP
           </div>
           <div className="flex flex-col">
             <span className="text-sm font-bold text-slate-900 tracking-tight leading-none">
-              OmniFlow OMS
+              Order Pulse OMS
             </span>
             <span className="text-[11px] font-medium text-slate-500 mt-1">
               Order Management

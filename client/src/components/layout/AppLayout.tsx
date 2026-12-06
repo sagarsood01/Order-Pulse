@@ -35,7 +35,7 @@ export function AppLayout({
       <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-4">
         <Spinner size={32} className="text-indigo-600 mb-4" />
         <p className="text-sm font-medium text-slate-500">
-          Loading OmniFlow OMS session...
+          Loading Order Pulse OMS session...
         </p>
       </div>
     );

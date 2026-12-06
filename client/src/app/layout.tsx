@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "OmniFlow OMS | Order Management System",
+  title: "Order Pulse OMS | Order Management System",
   description:
     "Enterprise-grade Order Management System with Next.js App Router, Express, TypeScript, Prisma, and PostgreSQL.",
 };
