@@ -1,0 +1,38 @@
+{
+  "name": "ecommerce-oms",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Production-style Full-Stack E-Commerce Order Management System (OMS)",
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "scripts": {
+    "dev": "concurrently -n \"server,client\" -c \"blue,cyan\" \"npm run dev:server\" \"npm run dev:client\"",
+    "dev:client": "npm --prefix client run dev",
+    "dev:server": "npm --prefix server run dev",
+    "build:client": "npm --prefix client run build",
+    "build:server": "npm --prefix server run build",
+    "build": "npm run build:server && npm run build:client",
+    "test:server": "npm --prefix server run test",
+    "typecheck:server": "npm --prefix server run typecheck",
+    "lint:client": "npm --prefix client run lint",
+    "prisma:generate": "npm --prefix server run prisma:generate",
+    "db:migrate:deploy": "npm --prefix server run db:migrate:deploy",
+    "db:seed": "npm --prefix server run db:seed",
+    "prisma:studio": "npm --prefix server exec prisma studio"
+  },
+  "keywords": [
+    "ecommerce",
+    "order-management",
+    "nextjs",
+    "express",
+    "prisma",
+    "typescript"
+  ],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "concurrently": "^10.0.6"
+  }
+}

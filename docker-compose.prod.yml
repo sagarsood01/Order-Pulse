@@ -1,0 +1,73 @@
+services:
+  # -------------------------------------------------------------
+  # Managed/Containerized PostgreSQL Database Service
+  # -------------------------------------------------------------
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres_secure_password}
+      POSTGRES_DB: ${DB_NAME:-ecommerce_oms}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres} -d ${DB_NAME:-ecommerce_oms}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - oms_network
+
+  # -------------------------------------------------------------
+  # Express REST API Backend Service
+  # -------------------------------------------------------------
+  api:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 5001
+      DATABASE_URL: postgresql://${DB_USER:-postgres}:${DB_PASSWORD:-postgres_secure_password}@db:5432/${DB_NAME:-ecommerce_oms}?schema=public
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRES_IN: 1d
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:3000}
+      TRUST_PROXY: "1"
+    ports:
+      - "5001:5001"
+    networks:
+      - oms_network
+
+  # -------------------------------------------------------------
+  # Next.js App Router Frontend Service
+  # -------------------------------------------------------------
+  web:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      BACKEND_API_URL: http://api:5001/api
+      NEXT_PUBLIC_API_URL: http://localhost:5001/api
+    ports:
+      - "3000:3000"
+    networks:
+      - oms_network
+
+volumes:
+  postgres_data:
+    driver: local
+
+networks:
+  oms_network:
+    driver: bridge

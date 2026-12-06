@@ -1,0 +1,173 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "OmniFlow E-Commerce Order Management System API",
+    "version": "1.0.0",
+    "description": "Production REST API for E-Commerce Order Management System featuring atomic order creation, stock concurrency safety, status machine lifecycles, and JWT role-based access control."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5001/api",
+      "description": "Local Development Server"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "BearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Enter your JWT token obtained from /auth/login"
+      }
+    },
+    "schemas": {
+      "ErrorResponse": {
+        "type": "object",
+        "properties": {
+          "success": { "type": "boolean", "example": false },
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": { "type": "string", "example": "BAD_REQUEST" },
+              "message": { "type": "string", "example": "Error description" },
+              "details": { "type": "array", "items": { "type": "object" } }
+            }
+          },
+          "requestId": { "type": "string", "example": "e838f711-231a-47fa-8025-a189f81a7001" }
+        }
+      },
+      "LoginRequest": {
+        "type": "object",
+        "required": ["email", "password"],
+        "properties": {
+          "email": { "type": "string", "format": "email", "example": "admin@oms.local" },
+          "password": { "type": "string", "example": "Admin@12345" }
+        }
+      },
+      "Product": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "name": { "type": "string" },
+          "sku": { "type": "string" },
+          "description": { "type": "string" },
+          "price": { "type": "number", "format": "float" },
+          "stockQuantity": { "type": "integer" },
+          "isActive": { "type": "boolean" },
+          "createdAt": { "type": "string", "format": "date-time" },
+          "updatedAt": { "type": "string", "format": "date-time" }
+        }
+      },
+      "Order": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "format": "uuid" },
+          "orderNumber": { "type": "string" },
+          "customerId": { "type": "string", "format": "uuid" },
+          "status": { "type": "string", "enum": ["PENDING", "CONFIRMED", "PROCESSING", "SHIPPED", "DELIVERED", "CANCELLED"] },
+          "subtotal": { "type": "number" },
+          "tax": { "type": "number" },
+          "shippingFee": { "type": "number" },
+          "totalAmount": { "type": "number" },
+          "currency": { "type": "string", "example": "INR" },
+          "shippingAddress": { "type": "string" },
+          "createdAt": { "type": "string", "format": "date-time" }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "API & Database Health Probe",
+        "responses": {
+          "200": { "description": "Service online and database status" }
+        }
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "summary": "Authenticate user and issue JWT",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/LoginRequest" } } }
+        },
+        "responses": {
+          "200": { "description": "Authentication successful" },
+          "401": { "description": "Invalid credentials" }
+        }
+      }
+    },
+    "/auth/me": {
+      "get": {
+        "summary": "Get authenticated user profile",
+        "security": [{ "BearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Current user record" },
+          "401": { "description": "Unauthorized" }
+        }
+      }
+    },
+    "/products": {
+      "get": {
+        "summary": "List products with pagination, search, and stock filters",
+        "parameters": [
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 10 } },
+          { "name": "search", "in": "query", "schema": { "type": "string" } },
+          { "name": "inStock", "in": "query", "schema": { "type": "boolean" } }
+        ],
+        "responses": {
+          "200": { "description": "Paginated list of products" }
+        }
+      },
+      "post": {
+        "summary": "Create new product (Staff/Admin)",
+        "security": [{ "BearerAuth": [] }],
+        "responses": {
+          "201": { "description": "Product created" },
+          "409": { "description": "Duplicate SKU" }
+        }
+      }
+    },
+    "/orders": {
+      "get": {
+        "summary": "List orders with status, date, and customer filters",
+        "security": [{ "BearerAuth": [] }],
+        "responses": {
+          "200": { "description": "List of orders" }
+        }
+      },
+      "post": {
+        "summary": "Create multi-item order with atomic stock decrement",
+        "security": [{ "BearerAuth": [] }],
+        "responses": {
+          "201": { "description": "Order created successfully" },
+          "400": { "description": "Insufficient stock or invalid input" }
+        }
+      }
+    },
+    "/orders/{id}/status": {
+      "patch": {
+        "summary": "Transition order status (Restores inventory on CANCELLED)",
+        "security": [{ "BearerAuth": [] }],
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string", "format": "uuid" } }
+        ],
+        "responses": {
+          "200": { "description": "Status updated successfully" },
+          "400": { "description": "Invalid transition" }
+        }
+      }
+    },
+    "/metrics/dashboard": {
+      "get": {
+        "summary": "Executive metrics for total orders, revenue, pending, and recent orders",
+        "security": [{ "BearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Calculated metrics summary" }
+        }
+      }
+    }
+  }
+}
